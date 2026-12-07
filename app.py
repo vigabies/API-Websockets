@@ -1,4 +1,4 @@
-from flask import Flask, app, jsonify, request, send_file
+from flask import Flask, app, jsonify, render_template, request, send_file
 from repository.database import db
 from db_models.payment import Payment
 from datetime import datetime, timedelta
@@ -35,7 +35,6 @@ def create_pix_payment():
     return jsonify({"message": "PIX payment created successfully",
                     "payment_id": new_payment.to_dict()})
 
-
 @app.route('/payments/pix/qr_code/<file_name>', methods=['GET'])
 def get_qr_code(file_name):
     return send_file(f'static/img/{file_name}.png', mimetype='image/png')
@@ -45,8 +44,8 @@ def confirm_pix_payment():
     return jsonify({"message": "PIX payment confirmed successfully"})
 
 @app.route('/payments/pix/<int:payment_id>', methods=['GET'])
-def payment_pix_id(payment_id):
-    return 'Payment PIX'
+def payment_pix_page(payment_id):
+    return render_template('payment.html')
 
 if __name__ == '__main__':
     app.run(debug=True)
