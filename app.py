@@ -1,7 +1,8 @@
-from flask import Flask, app, jsonify, request
+from flask import Flask, app, jsonify, request, send_file
 from repository.database import db
 from db_models.payment import Payment
 from datetime import datetime, timedelta
+from payments.pix import Pix
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///payments.db'
@@ -23,11 +24,21 @@ def create_pix_payment():
         expiration_date=expiration_date
     )
 
+    pix_obj = Pix()
+    data_payment_pix = pix_obj.create_pix_payment()
+    new_payment.bank_payment_id = data_payment_pix['bank_payment_id']
+    new_payment.qr_code = data_payment_pix['qr_code_path']
+
     db.session.add(new_payment)
     db.session.commit()
 
     return jsonify({"message": "PIX payment created successfully",
                     "payment_id": new_payment.to_dict()})
+
+
+@app.route('/payments/pix/qr_code/<file_name>', methods=['GET'])
+def get_qr_code(file_name):
+    return send_file(f'static/img/{file_name}.png', mimetype='image/png')
 
 @app.route('/payments/pix/confirmation', methods=['POST'])
 def confirm_pix_payment():
