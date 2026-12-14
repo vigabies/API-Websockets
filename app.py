@@ -43,6 +43,24 @@ def get_qr_code(file_name):
 
 @app.route('/payments/pix/confirmation', methods=['POST'])
 def confirm_pix_payment():
+    data = request.get_json()
+   
+    # validações
+    if 'bank_payment_id' not in data and 'value' not in data:
+        return jsonify({"message": "Invalid bank_payment_id or value"}), 400
+    
+    # qual pagamento foi confirmado, para atualizar o status do pagamento
+    payment = Payment.query.filter_by(bank_payment_id=data['bank_payment_id']).first()
+
+    if not payment:
+        return jsonify({"message": "Payment not found"}), 404
+
+    if data.get("value") != payment.value:
+        return jsonify({"message": "Invalid value"}), 400
+
+    payment.paid = True
+    db.session.commit()
+    
     return jsonify({"message": "PIX payment confirmed successfully"})
 
 @app.route('/payments/pix/<int:payment_id>', methods=['GET'])
