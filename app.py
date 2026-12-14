@@ -3,12 +3,14 @@ from repository.database import db
 from db_models.payment import Payment
 from datetime import datetime, timedelta
 from payments.pix import Pix
+from flask_socketio import SocketIO
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///payments.db'
 app.config['SECRET_KEY'] = 'your_secret_key'
 
 db.init_app(app)
+socketio = SocketIO(app)
 
 @app.route('/payments/pix', methods=['POST'])
 def create_pix_payment():
@@ -52,6 +54,10 @@ def payment_pix_page(payment_id):
                            value=payment.value,
                            host="http://127.0.0.1:5000",
                            qr_code=payment.qr_code)
+# websocket
+@socketio.on('connect')
+def handle_connect():
+    print('Client connected')
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    socketio.run(app, debug=True)
