@@ -19,9 +19,9 @@ Este projeto tem como objetivo desenvolver uma API para gerenciamento de pagamen
 - [x] Configuração da conexão com o banco de dados.
 - [x] Modelagem da tabela de pagamentos.
 - [x] Implementação da rota de criação de pagamentos.
-- [ ] Implementação da comunicação via WebSockets.
-- [ ] Tratamento de eventos em tempo real.
-- [ ] Testes das funcionalidades da API.
+- [x] Implementação da comunicação via WebSockets.
+- [x] Tratamento de eventos em tempo real.
+- [x] Testes das funcionalidades da API.
 
 ## Estrutura do projeto
 
