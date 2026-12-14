@@ -1,4 +1,5 @@
 from flask import Flask, app, jsonify, render_template, request, send_file
+from db_models import payment
 from repository.database import db
 from db_models.payment import Payment
 from datetime import datetime, timedelta
@@ -60,13 +61,19 @@ def confirm_pix_payment():
 
     payment.paid = True
     db.session.commit()
+    socketio.emit(f'payment_confirmed_{payment.id}', {'message': 'Payment confirmed'})
     
     return jsonify({"message": "PIX payment confirmed successfully"})
 
 @app.route('/payments/pix/<int:payment_id>', methods=['GET'])
 def payment_pix_page(payment_id):
     payment = Payment.query.get(payment_id)
-   
+
+    if payment.paid:
+        return render_template('confirmed_payment.html',
+                               payment_id=payment.id,
+                               value=payment.value)
+                            
     return render_template('payment.html',
                            payment_id=payment.id,
                            value=payment.value,

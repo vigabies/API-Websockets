@@ -65,7 +65,10 @@
   socket.on('connect', function() {
     console.log('Conectado ao servidor de WebSocket');
   });
+  socket.on('payment_confirmed_{{ payment_id }}', function() {
+    console.log("Payment confirmed.");
+    location.reload();
+  });
 </script>
-
   </body>
 </html>
